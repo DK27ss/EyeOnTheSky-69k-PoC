@@ -4,7 +4,7 @@
 >
 >**Root Cause:** reflection-token `_burn()` compares and subtracts a token-denominated amount against the account's reflection balance (`_rOwned`, ~1.36e53× larger) and decrements `_tTotal` without touching `_rTotal` — any dust holder can collapse total supply and move `balanceOf(pair)` at will
 
-<img width="1226" height="383" alt="image" src="https://github.com/user-attachments/assets/f5e4c694-9385-4b2d-b744-c0c366074b68" />
+<img width="1430" height="416" alt="image" src="https://github.com/user-attachments/assets/ccb9fbc5-7eea-45dc-ac71-1acc7e0b7a29" />
 
 ---
 
@@ -46,7 +46,7 @@ function _burn(address _who, uint256 _value) internal {
 }
 ```
 
-<img width="885" height="244" alt="image" src="https://github.com/user-attachments/assets/6db13b2f-2f81-422d-b40f-37f12ea5ff62" />
+<img width="877" height="227" alt="image" src="https://github.com/user-attachments/assets/f76904f5-c078-49c3-a72e-bca9181e54db" />
 
 
 - `_rOwned` is scaled by `_getRate()` (~1.358e53 at the fork block), so the `require` accepts
@@ -59,8 +59,7 @@ function _burn(address _who, uint256 _value) internal {
   inputs, the guard returns `(_rTotal, _tTotal)`, and `balanceOf(pair)` rebounds 100× lower than
   its true 681,556 EOS.
 
-<img width="1184" height="262" alt="image" src="https://github.com/user-attachments/assets/2bbe30c5-935f-426f-98a7-64760a05e5d6" />
-
+<img width="1314" height="152" alt="image" src="https://github.com/user-attachments/assets/84d4c6a2-1dcc-4d29-9e0c-bbcf246e37b1" />
 
 The correct burn must move reflection units (`rValue = _value × rate`), update both `_rOwned`
 and `_rTotal`, and validate against `balanceOf(_who)` — see the remediation section of
@@ -426,12 +425,11 @@ NET GAIN                      124702391345645220571 wei  124.702391345645220571 
 attacker final balance        124800791926345220571 wei  124.800791926345220571 BNB
 ```
 
-<img width="1192" height="416" alt="image" src="https://github.com/user-attachments/assets/2a5c3cb0-a0be-47a2-9f34-50caad7f07d9" />
+<img width="1032" height="174" alt="image" src="https://github.com/user-attachments/assets/d5faa84a-62fd-4c0f-b713-899ea0a49d3a" />
 
 The replay executes 1,569,745 gas vs 1,567,245 historically: the payout EOA is cold in the
 replay while on-chain it was `tx.origin` (warm), a fixed +2,500. All call frames and all 13 logs
-are identical; the net gain uses the historical gas. The full reasoning, arithmetic and
-gas-fidelity proof are in [WRITEUP.md](./WRITEUP.md).
+are identical; the net gain uses the historical gas
 
 Historical trace: [attack_trace.coffee](./attack_trace.coffee).
 
